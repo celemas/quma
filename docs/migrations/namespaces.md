@@ -129,7 +129,7 @@ $conn = new Connection(
 
 Quma collects migration files from all directories in the selected namespace and then sorts the files by base name.
 
-Use consistent timestamp prefixes to keep the order predictable. File names only need to be unique within one namespace. Non-default namespaces are recorded with a namespace prefix, so two namespaces can use the same file base name without blocking each other.
+Use consistent timestamp prefixes to keep the order predictable. `php run db:add-migration --namespace=feature add-flags.sql` creates a file with one in the first directory of `feature` (see the [CLI reference](../cli.md)). File names only need to be unique within one namespace. Non-default namespaces are recorded with a namespace prefix, so two namespaces can use the same file base name without blocking each other.
 
 ## Invalid namespaces
 

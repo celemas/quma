@@ -8,9 +8,11 @@ use Celema\Console\Arg;
 use Celema\Console\Command;
 use Celema\Console\Io;
 use Celema\Console\Opt;
+use Celema\Quma\Config;
 use Celema\Quma\Connection;
 use Celema\Quma\Environment;
 
+/** @psalm-import-type MigrationDirsNamespaced from Config */
 #[Command('db:add-migration', 'Initialize a new migration', group: 'Database')]
 final class Add
 {
@@ -27,6 +29,8 @@ final class Add
 		Io $io,
 		#[Arg('Name of the migration script; prompted for interactively when omitted')]
 		string $name = '',
+		#[Opt('Migration namespace to add the migration to', value: 'name')]
+		string $namespace = '',
 		#[Opt('Connection to use', value: 'name')]
 		string $conn = 'default',
 	): int {
@@ -47,9 +51,18 @@ final class Add
 			return 1;
 		}
 
-		// Get the first migrations directory from the config
-		// Handles both flat list and namespaced formats
-		$migrationsDir = $this->getFirstMigrationDir($migrations);
+		// The analyzers cannot narrow the union by array_is_list().
+		/** @var MigrationDirsNamespaced $namespaces */
+		$namespaces = array_is_list($migrations) ? ['default' => $migrations] : $migrations;
+		$dirs = $namespace === '' ? reset($namespaces) : $namespaces[$namespace] ?? false;
+
+		if ($dirs === false) {
+			$io->line("Migration namespace '%s' does not exist. Aborting.", $namespace);
+
+			return 1;
+		}
+
+		$migrationsDir = is_string($dirs) ? $dirs : $dirs[0] ?? null;
 
 		if ($migrationsDir === null) {
 			$io->line('No valid migration directory found. Aborting.');
@@ -175,29 +188,5 @@ return Migration::class;";
 
 <?php endif ?>
 ";
-	}
-
-	/**
-	 * Gets the first migration directory from the config.
-	 *
-	 * Handles both flat list and namespaced formats.
-	 *
-	 * @param array<int|string, string|list<string>> $migrations
-	 */
-	private function getFirstMigrationDir(array $migrations): ?string
-	{
-		$first = reset($migrations);
-
-		if ($first === false) {
-			return null; // @codeCoverageIgnore
-		}
-
-		// If it's a string, return it directly
-		if (is_string($first)) {
-			return $first;
-		}
-
-		// It's a list, return the first element
-		return $first[0] ?? null;
 	}
 }

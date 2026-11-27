@@ -169,6 +169,41 @@ class AddMigrationTest extends TestCase
 		$this->assertSame([], $this->files($second));
 	}
 
+	public function testAddMigrationUsesFirstDirectoryOfTheNamedNamespace(): void
+	{
+		$app = $this->tempDir();
+		$first = $this->tempDir();
+		$second = $this->tempDir();
+		[$exit] = $this->add(['--namespace=billing', 'invoices'], ['default' => $app, 'billing' => [$first, $second]]);
+
+		$this->assertSame(0, $exit);
+		$this->assertSame([], $this->files($app));
+		$this->assertCount(1, $this->files($first));
+		$this->assertSame([], $this->files($second));
+	}
+
+	public function testAddMigrationCallsAFlatListDefault(): void
+	{
+		$dir = $this->tempDir();
+		[$exit] = $this->add(['--namespace=default', 'users'], [$dir]);
+
+		$this->assertSame(0, $exit);
+		$this->assertCount(1, $this->files($dir));
+	}
+
+	public function testAddMigrationRejectsAnUnknownNamespace(): void
+	{
+		$dir = $this->tempDir();
+		[$namespacedExit, $namespacedOutput] = $this->add(['--namespace=billing', 'invoices'], ['default' => $dir]);
+		[$flatExit, $flatOutput] = $this->add(['--namespace=billing', 'invoices'], [$dir]);
+
+		$this->assertSame(1, $namespacedExit);
+		$this->assertSame("Migration namespace 'billing' does not exist. Aborting.\n", $namespacedOutput);
+		$this->assertSame(1, $flatExit);
+		$this->assertSame("Migration namespace 'billing' does not exist. Aborting.\n", $flatOutput);
+		$this->assertSame([], $this->files($dir));
+	}
+
 	public function testAddMigrationWithoutPromptInputCreatesNoFile(): void
 	{
 		$dir = $this->tempDir();

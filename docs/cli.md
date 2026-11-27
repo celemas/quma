@@ -81,10 +81,11 @@ Options:
 
 ## `db:add-migration`
 
-Creates a new migration file in the first configured migration directory.
+Creates a new migration file in the first configured migration directory, or with `--namespace` in the first directory of that namespace.
 
 ```bash
 php run db:add-migration create-users.sql
+php run db:add-migration --namespace=billing create-invoices.sql
 ```
 
 Arguments:
@@ -93,6 +94,7 @@ Arguments:
 
 Options:
 
+- `--namespace=<name>` adds the migration to that namespace; a flat directory list is the namespace `default`, and a namespace that is not configured is an error
 - `--conn=<name>` selects one named connection
 
 If you omit the extension, Quma creates a `.sql` file.

@@ -2,7 +2,9 @@
 
 ## [Unreleased](https://codefloe.com/celema/quma/compare/0.12.0...HEAD)
 
-No notable changes since the last release.
+### Added
+
+- `db:add-migration --namespace=<name>` creates the migration in the first directory of that namespace instead of the first configured one.
 
 ## [0.12.0](https://codefloe.com/celema/quma/src/tag/0.12.0) (2026-11-17)
 
