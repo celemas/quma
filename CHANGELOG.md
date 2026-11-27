@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased](https://codefloe.com/celema/quma/compare/0.12.0...HEAD)
+## [Unreleased](https://codefloe.com/celema/quma/compare/0.13.0...HEAD)
+
+No notable changes since the last release.
+
+## [0.13.0](https://codefloe.com/celema/quma/src/tag/0.13.0) (2026-11-27)
 
 ### Added
 
