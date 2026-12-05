@@ -482,6 +482,32 @@ class TestCase extends BaseTestCase
 		];
 	}
 
+	/** The MySQL test database, wherever QUMA_DB_MYSQL_HOST puts it. */
+	protected static function configuredMysqlDsn(): string
+	{
+		return self::getServerDsns()[1]['dsn'];
+	}
+
+	/**
+	 * Drops a table a test must not have created and tells whether it
+	 * existed. False also when MySQL cannot be reached, as nothing can
+	 * have created the table then. It does not ask for the mysql test
+	 * driver: the code under test reaches the server without it.
+	 */
+	protected static function dropMysqlTable(string $dsn, string $table): bool
+	{
+		try {
+			$conn = new PDO($dsn);
+		} catch (Throwable) {
+			return false;
+		}
+
+		$exists = $conn->query("SHOW TABLES LIKE '{$table}'")?->fetchColumn() !== false;
+		$conn->exec("DROP TABLE IF EXISTS {$table}");
+
+		return $exists;
+	}
+
 	protected static function getDbFile(?string $file = null): string
 	{
 		$file ??= self::getSqliteDbPath1();

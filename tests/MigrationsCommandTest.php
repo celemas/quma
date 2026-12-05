@@ -34,10 +34,7 @@ class MigrationsCommandTest extends TestCase
 		mkdir($dir, 0o700, true);
 		file_put_contents($migration, 'CREATE TABLE mysql_plan_should_not_run (id integer);');
 
-		$conn = new Connection(
-			'mysql:host=localhost;dbname=quma;user=quma;password=quma',
-			$this->getSqlDirs(),
-		)->migrations($dir);
+		$conn = new Connection(self::configuredMysqlDsn(), $this->getSqlDirs())->migrations($dir);
 		$env = new Environment(['default' => $conn], []);
 
 		try {
@@ -69,21 +66,21 @@ class MigrationsCommandTest extends TestCase
 			'CREATE TABLE mysql_test_run_should_not_run (id integer);',
 		);
 
-		$conn = new Connection(
-			'mysql:host=localhost;dbname=quma;user=quma;password=quma',
-			$this->getSqlDirs(),
-		)->migrations($dir);
+		$dsn = self::configuredMysqlDsn();
+		$conn = new Connection($dsn, $this->getSqlDirs())->migrations($dir);
 		$buffer = new Buffer();
 
 		try {
 			$result = (new Migrations($conn))(new Io($buffer), testRun: true, yes: true);
 		} finally {
 			$this->removeMigrationDir($dir);
+			$created = self::dropMysqlTable($dsn, 'mysql_test_run_should_not_run');
 		}
 
 		$this->assertSame(1, $result);
 		$this->assertStringContainsString('Test runs are only supported', $buffer->errorOutput());
 		$this->assertStringContainsString('implicit commits', $buffer->errorOutput());
+		$this->assertFalse($created, 'The refused test run applied its migration');
 	}
 
 	public function testMysqlApplyValidatesNamespaceBeforeOpeningConnection(): void
